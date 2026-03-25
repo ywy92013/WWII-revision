@@ -1,0 +1,354 @@
+﻿<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>二戰風雲：終極 30 題軍事演習</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&display=swap');
+        
+        :root {
+            --neon-green: #39ff14;
+            --dark-bg: #050a07;
+            --panel-bg: rgba(10, 20, 15, 0.9);
+            --danger-red: #ff3333;
+            --warning-yellow: #ffcc00;
+            --text-main: #e0e0e0;
+        }
+
+        * { box-sizing: border-box; font-family: 'Share Tech Mono', 'Segoe UI', Tahoma, sans-serif; }
+        
+        body { 
+            background-color: var(--dark-bg); 
+            background-image: 
+                linear-gradient(rgba(0, 255, 0, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 255, 0, 0.03) 1px, transparent 1px);
+            background-size: 40px 40px;
+            color: var(--neon-green); 
+            margin: 0; padding: 20px; 
+            display: flex; justify-content: center; align-items: center; 
+            min-height: 100vh; overflow-x: hidden;
+        }
+
+        /* 掃描線動畫 */
+        body::after {
+            content: " "; display: block; position: fixed; top: 0; left: 0; bottom: 0; right: 0;
+            background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%), linear-gradient(90deg, rgba(255, 0, 0, 0.06), rgba(0, 255, 0, 0.02), rgba(0, 0, 255, 0.06));
+            z-index: 2; background-size: 100% 2px, 3px 100%; pointer-events: none;
+        }
+
+        #app { 
+            background: var(--panel-bg); max-width: 900px; width: 100%; 
+            border: 2px solid var(--neon-green); border-radius: 8px;
+            box-shadow: 0 0 25px rgba(57, 255, 20, 0.15), inset 0 0 20px rgba(57, 255, 20, 0.1);
+            padding: 30px; position: relative; z-index: 10; 
+        }
+
+        h1, h2, h3, h4 { color: var(--neon-green); text-shadow: 0 0 8px rgba(57, 255, 20, 0.5); margin-top: 0; text-align: center; }
+        .hidden { display: none !important; }
+        
+        /* 登入介面 */
+        input[type="text"] { 
+            width: 100%; padding: 15px; font-size: 22px; 
+            background: rgba(0,0,0,0.8); border: 2px solid var(--neon-green); color: var(--neon-green);
+            border-radius: 5px; margin-bottom: 25px; text-align: center; letter-spacing: 2px;
+        }
+        input:focus { outline: none; box-shadow: 0 0 15px var(--neon-green); }
+
+        button { 
+            background-color: rgba(57, 255, 20, 0.1); color: var(--neon-green); 
+            border: 2px solid var(--neon-green); padding: 15px 24px; font-size: 20px; 
+            border-radius: 5px; cursor: pointer; transition: 0.3s; width: 100%; font-weight: bold; text-transform: uppercase;
+        }
+        button:hover:not(:disabled) { background-color: var(--neon-green); color: #000; box-shadow: 0 0 20px var(--neon-green); }
+        button:disabled { border-color: #444; color: #555; background-color: transparent; cursor: not-allowed; }
+
+        /* 遊戲介面 */
+        .header-stats { display: flex; justify-content: space-between; border-bottom: 1px solid var(--neon-green); padding-bottom: 15px; margin-bottom: 20px; font-size: 22px; font-weight: bold;}
+        .timer-bar-container { width: 100%; height: 18px; background: #000; border: 1px solid #333; margin-bottom: 25px; border-radius: 10px; overflow: hidden; }
+        #timer-bar { height: 100%; background: var(--neon-green); width: 100%; box-shadow: 0 0 10px var(--neon-green); transition: width 0.1s linear, background 0.3s; }
+
+        .options-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+        @media (max-width: 600px) { .options-grid { grid-template-columns: 1fr; } }
+        
+        .option-btn { min-height: 80px; font-size: 18px; background: rgba(0,0,0,0.6); color: var(--text-main); }
+        .option-btn:hover:not(:disabled) { background: rgba(57, 255, 20, 0.2); }
+        .option-btn.correct { background-color: var(--neon-green) !important; color: #000 !important; box-shadow: 0 0 25px var(--neon-green); border-color: var(--neon-green) !important; }
+        .option-btn.wrong { background-color: var(--danger-red) !important; color: #fff !important; box-shadow: 0 0 25px var(--danger-red); border-color: var(--danger-red) !important; }
+
+        #explanation-box { margin-top: 25px; padding: 20px; background: rgba(0,0,0,0.8); border: 1px solid #555; border-left: 5px solid var(--neon-green); color: #fff; font-size: 18px; line-height: 1.6; }
+        
+        /* 戰情報告區 */
+        .ai-report { background: rgba(0,0,0,0.7); border: 1px solid var(--neon-green); border-radius: 8px; padding: 25px; margin-top: 30px; text-align: left; }
+        .ai-report h3 { border-bottom: 1px dashed var(--neon-green); padding-bottom: 15px; text-align: left; }
+        .stat-row { display: flex; justify-content: space-between; margin: 12px 0; font-size: 18px; }
+        .progress-bar { width: 100%; height: 10px; background: #222; border-radius: 5px; margin-top: 8px; overflow: hidden;}
+        .progress-fill { height: 100%; background: var(--neon-green); box-shadow: 0 0 10px var(--neon-green);}
+        
+        .leaderboard-list { max-height: 250px; overflow-y: auto; text-align: left; margin-top: 25px; border: 1px solid #444; background: rgba(0,0,0,0.5); padding: 10px; }
+        .lb-item { display: flex; justify-content: space-between; padding: 12px 15px; border-bottom: 1px solid #222; font-size: 18px; }
+        .lb-item.is-me { background: rgba(57, 255, 20, 0.2); font-weight: bold; color: var(--neon-green); border-left: 4px solid var(--neon-green); }
+    </style>
+</head>
+<body>
+
+<audio id="bgm" loop>
+    <source src="https://assets.mixkit.co/music/preview/mixkit-global-warming-war-theme-734.mp3" type="audio/mpeg">
+</audio>
+
+<div id="app">
+    <div id="lobby-screen">
+        <h1 style="font-size: 45px; margin-bottom: 10px;">[ 二戰風雲：終極演習 ]</h1>
+        <p style="text-align: center; color: #888; font-size: 16px; margin-bottom: 40px;">30 題極限生存戰 // 系統連線就緒</p>
+        
+        <div style="max-width: 500px; margin: 0 auto;">
+            <h3 style="text-align: left; color: #fff;">請輸入指揮官代號：</h3>
+            <input type="text" id="player-name" placeholder="例如：閃電戰神" maxlength="12">
+            <button onclick="startGame()">⚡ 全軍出擊 (開始 30 題演習)</button>
+        </div>
+    </div>
+
+    <div id="quiz-screen" class="hidden">
+        <div class="header-stats">
+            <span id="display-name" style="color: #fff;">指揮官</span>
+            <span>情報: <span id="q-counter">1/30</span></span>
+            <span style="color: var(--neon-green);">戰績: <span id="score">0</span></span>
+        </div>
+        
+        <div class="timer-bar-container"><div id="timer-bar"></div></div>
+
+        <h2 id="question-text" style="min-height: 90px; font-size: 24px; text-align: left; color: #fff; line-height: 1.4;">題目載入中...</h2>
+        
+        <div id="options-container" class="options-grid"></div>
+
+        <div id="explanation-box" class="hidden">
+            <h3 id="exp-title" style="margin-top:0; text-align: left;"></h3>
+            <p id="exp-content"></p>
+            <div style="text-align: right; margin-top: 20px;">
+                <button id="next-btn" onclick="nextQuestion()" style="width: auto; padding: 10px 30px;">下一項情報 ➔</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="result-screen" class="hidden" style="text-align: center;">
+        <h1 style="font-size: 40px;">演習結束</h1>
+        <h2 id="final-rank-title" style="color: var(--warning-yellow); font-size: 30px; margin-bottom: 20px;"></h2>
+        <p style="font-size: 20px; color: #fff;">總得分：<strong id="final-score" style="font-size: 36px; color: var(--neon-green);">0</strong> 分</p>
+
+        <div class="ai-report">
+            <h3>🤖 AI 戰區情報分析系統</h3>
+            <p id="ai-feedback" style="font-weight: bold; color: var(--warning-yellow); font-size: 18px; line-height: 1.5;"></p>
+            
+            <h4 style="margin-top: 25px; margin-bottom: 10px; text-align: left;">📊 綜合戰力數據</h4>
+            <div class="stat-row"><span>目標命中率:</span> <span id="accuracy-text">0%</span></div>
+            <div class="progress-bar"><div id="accuracy-bar" class="progress-fill"></div></div>
+            <div class="stat-row" style="margin-top: 15px; color: #aaa;"><span>平均決策延遲:</span> <span id="speed-text">0 秒</span></div>
+            
+            <h4 style="margin-top: 25px; margin-bottom: 10px; text-align: left;">🧠 戰區知識雷達</h4>
+            <div id="category-stats"></div>
+        </div>
+
+        <h3 style="margin-top: 40px; text-align: left;">🏆 全局排行榜 (Top 5)</h3>
+        <div class="leaderboard-list" id="lb-list"></div>
+
+        <button onclick="location.reload()" style="margin-top: 30px;">🔄 重新進行演習</button>
+    </div>
+</div>
+
+<script>
+    // 擴充至 30 題的完整題庫
+    const questions = [
+        // --- 原有 20 題 ---
+        { q: "一戰後（1919年），德國成立了甚麼政權？", opts: ["納粹德國", "威瑪共和國", "德意志帝國", "聯邦德國"], ans: 1, exp: "一戰德國投降後，威廉二世退位，德國於1919年成立了「威瑪共和國」。", cat: "戰前背景" },
+        { q: "1920年代初，德國面臨嚴重的經濟危機。當時民眾即使手持大量紙幣也等同廢紙，這種現象稱為？", opts: ["經濟大蕭條", "貿易逆差", "惡性通脹", "貨幣緊縮"], ans: 2, exp: "威瑪政府大量印鈔導致馬克大幅貶值，形成「惡性通脹」。", cat: "戰前背景" },
+        { q: "威瑪共和國未能解決戰後的通脹與經濟問題，令德國人民極度不滿，最終造就了誰的興起？", opts: ["墨索里尼", "羅斯福", "邱吉爾", "希特拉"], ans: 3, exp: "經濟崩潰和條約屈辱令德國人渴望強勢領袖，造就了希特拉與納粹黨的奪權。", cat: "戰前背景" },
+        { q: "1930年代，英、法兩國面對德國的擴張，採取了甚麼政策以求避免戰爭？", opts: ["綏靖政策", "結盟政策", "門戶開放", "焦土政策"], ans: 0, exp: "英法因一戰創傷不願再戰，故採取「綏靖政策」步步退讓。", cat: "戰前背景" },
+        { q: "第二次世界大戰在歐洲爆發的導火線，是1939年9月德國採用「閃擊戰」入侵哪一個國家？", opts: ["蘇聯", "法國", "波蘭", "英國"], ans: 2, exp: "1939年9月1日德國入侵波蘭，英法隨後對德宣戰，二戰正式爆發。", cat: "歐洲戰場" },
+        { q: "哪一個國家與德國組成「軸心國」陣營，並在亞洲及太平洋地區發動廣泛侵略？", opts: ["意大利", "蘇聯", "日本", "中國"], ans: 2, exp: "日本與德、意組成軸心國，並在亞洲及太平洋大舉侵略。", cat: "亞洲戰場及戰後" },
+        { q: "1941年底，甚麼事件促使美國放棄孤立主義，正式對軸心國宣戰並加入二戰？", opts: ["德國潛艇攻擊", "日本偷襲珍珠港", "德國入侵蘇聯", "法國淪陷"], ans: 1, exp: "1941年12月7日日本偷襲珍珠港，美國隨即參戰，太平洋戰爭爆發。", cat: "亞洲戰場及戰後" },
+        { q: "1944年6月6日，同盟國軍隊成功在哪裡登陸，成功開闢歐洲第二戰場並解放法國？", opts: ["諾曼第", "西西里島", "敦克爾克", "柏林"], ans: 0, exp: "盟軍在法國「諾曼第」成功登陸，迫使德軍陷入兩線作戰。", cat: "歐洲戰場" },
+        { q: "根據大戰結束的時序，哪一個軸心國成員最先宣佈投降，隨後才發生諾曼第登陸及歐洲戰事結束？", opts: ["日本", "德國", "意大利", "蘇聯"], ans: 2, exp: "意大利是最早崩潰並投降的軸心國成員，隨後盟軍才發動諾曼第登陸。", cat: "歐洲戰場" },
+        { q: "當一個國家的貨幣流通數量持續增加時，會導致甚麼直接的經濟後果？", opts: ["貨幣升值", "貨幣貶值，購買力下跌", "物價下降", "經濟繁榮"], ans: 1, exp: "貨幣流通量增加會令貨幣貶值、購買力下跌，物價變相上升，形成通脹。", cat: "戰前背景" },
+        { q: "第一次世界大戰後，德國威瑪政府為何要發行大量鈔票，最終卻不幸將國家推向失控的「惡性通脹」？", opts: ["擴充軍隊", "資助納粹黨", "應對經濟危機及支付賠款", "推動免費教育"], ans: 2, exp: "為了應對沉重經濟壓力及《凡爾賽條約》賠款，政府大量印鈔導致惡性通脹。", cat: "戰前背景" },
+        { q: "為了迫使日本盡快投降，美國在1945年8月對日本哪兩個城市投下了原子彈？", opts: ["東京、大阪", "廣島、長崎", "京都、橫濱", "廣島、東京"], ans: 1, exp: "美國於廣島及長崎投下原子彈，造成毀滅性破壞。", cat: "亞洲戰場及戰後" },
+        { q: "原子彈是一種極具破壞力的核武器。當它爆發時，強大的熱力與氣流會在天空中形成甚麼標誌性的景象？", opts: ["漏斗雲", "蘑菇雲", "卷層雲", "輻射黑雲"], ans: 1, exp: "核爆時強大的熱力與氣流會形成標誌性的「蘑菇雲」。", cat: "亞洲戰場及戰後" },
+        { q: "日本在哪一天正式宣佈無條件投降，標誌著第二次世界大戰全面結束？", opts: ["1945年5月8日", "1945年8月15日", "1945年9月2日", "1946年1月1日"], ans: 1, exp: "日本天皇於1945年8月15日宣佈無條件投降，二戰全面結束。", cat: "亞洲戰場及戰後" },
+        { q: "隨着日本投降，香港結束了三年零八個月的日佔時期。這段歷史事件在香港被稱為甚麼？", opts: ["香港回歸", "香港重光", "衛港保衛戰", "港督復任"], ans: 1, exp: "1945年8月底英國恢復對香港的統治，歷史上稱為「香港重光」。", cat: "亞洲戰場及戰後" },
+        { q: "戰後（1946年）召開了甚麼會議來議決戰敗國的處置問題？", opts: ["雅爾達會議", "巴黎和會", "華盛頓會議", "波茨坦會議"], ans: 1, exp: "1946年召開了「巴黎和會」來草擬對戰敗國的和平條約。", cat: "亞洲戰場及戰後" },
+        { q: "二戰後，德國及其首都柏林面臨甚麼命運？", opts: ["由聯合國管治", "被法國吞併", "立刻分裂為兩國", "被同盟國分成四個佔領區"], ans: 3, exp: "戰後德國及柏林被美、英、法、蘇劃分為四個佔領區管治。", cat: "歐洲戰場" },
+        { q: "1919年成立的德國「威瑪共和國」之所以大失民心，其中一個主因是因為它接納了哪一條極苛刻的條約？", opts: ["《慕尼黑協定》", "《德蘇條約》", "《凡爾賽條約》", "《波茨坦公告》"], ans: 2, exp: "大失民心主因是接納極苛刻的《凡爾賽條約》及未能解決通脹。", cat: "戰前背景" },
+        { q: "下列哪一個不是二戰中的「同盟國」主要成員？", opts: ["英國", "蘇聯", "意大利", "美國"], ans: 2, exp: "意大利屬於發動侵略的「軸心國」陣營。美英蘇均是同盟國。", cat: "歐洲戰場" },
+        { q: "戰後為了維持國際和平與安全，成立了甚麼國際組織取代失效的國際聯盟？", opts: ["北約 (NATO)", "聯合國 (UN)", "歐盟 (EU)", "華沙公約"], ans: 1, exp: "汲取二戰教訓，國際社會於1945年成立了「聯合國」。", cat: "亞洲戰場及戰後" },
+        
+        // --- 全新擴充 10 題 ---
+        { q: "第二次世界大戰正式爆發的年份是哪一年？", opts: ["1914年", "1939年", "1941年", "1945年"], ans: 1, exp: "二戰由1939年德國入侵波蘭起計，至1945年日本投降結束。", cat: "歐洲戰場" },
+        { q: "第二次世界大戰在哪一年全面結束，恢復世界和平？", opts: ["1939年", "1941年", "1945年", "1946年"], ans: 2, exp: "1945年8月日本投降，標誌著漫長的二戰終於落幕。", cat: "亞洲戰場及戰後" },
+        { q: "希特拉所領導，並在1930年代徹底掌控德國的政黨簡稱是甚麼？", opts: ["共產黨", "社會民主黨", "納粹黨", "保守黨"], ans: 2, exp: "希特拉帶領「納粹黨」(Nazi Party) 奪取政權並推行獨裁統治。", cat: "戰前背景" },
+        { q: "根據歷史資料，在「東部戰線」被俘虜的德軍和蘇聯軍人，戰後的命運大多如何？", opts: ["獲得巨額賠償", "大部份順利歸國", "只有少數人能生還歸國", "被編入同盟國軍隊"], ans: 2, exp: "東線戰場極度殘酷，大部份德軍和蘇聯軍俘虜在集中營或勞改營中死亡，僅少數生還。", cat: "歐洲戰場" },
+        { q: "原子彈爆炸時除了產生極高溫，其強大的核輻射還會在災區的橋面及牆上留下甚麼駭人的痕跡？", opts: ["遇難者的影像(黑影)", "綠色發光物質", "不滅的火焰", "巨大的彈坑"], ans: 0, exp: "原爆瞬間極強的輻射與光熱，會將人體或物體的輪廓「印」在牆壁或地面上，形成黑影。", cat: "亞洲戰場及戰後" },
+        { q: "時至今日，包括香港在內的世界各地偶爾仍會發現甚麼二戰時期的危險遺留物，需要警方引爆處理？", opts: ["毒氣彈", "未爆的航空炸彈或水雷", "納粹黃金", "廢棄坦克"], ans: 1, exp: "二戰期間投下的大量炸彈及海中水雷，至今偶爾仍會被地盤工人或海灘遊客發現。", cat: "亞洲戰場及戰後" },
+        { q: "第二次世界大戰的交戰雙方，主要分為哪兩大軍事陣營？", opts: ["協約國與同盟國", "軸心國與同盟國", "北約與華約", "民主國與共產國"], ans: 1, exp: "二戰主要由發動侵略的「軸心國」(德意日) 對抗反法西斯的「同盟國」(英美蘇中等)。", cat: "歐洲戰場" },
+        { q: "1923年的德國由於「惡性通脹」極度嚴重，當時的孩童甚至拿甚麼東西來當作積木玩具？", opts: ["廢棄的步槍", "一疊疊的紙幣鈔票", "德國國旗", "配給的麵包"], ans: 1, exp: "紙幣貶值到連廢紙都不如，家長索性讓兒童拿一疊疊的鈔票當玩具玩耍。", cat: "戰前背景" },
+        { q: "英、法兩國在二戰前夕對德國採取的「綏靖政策」，最終帶來了甚麼後果？", opts: ["維持了歐洲的永久和平", "令德國退還所有佔領地", "未能阻止戰爭，反而令德國更大膽擴張", "促成德蘇兩國結盟"], ans: 2, exp: "英法的一味退讓讓希特拉認為同盟國軟弱可欺，反而助長了其發動戰爭的野心。", cat: "戰前背景" },
+        { q: "二戰結束後，美、英、法、蘇四國將德國劃分為四個佔領區。這最終導致了德國在冷戰時期出現甚麼局面？", opts: ["引發第三次世界大戰", "德國分裂為東德與西德", "德國成為聯合國總部", "德國失去所有工業"], ans: 1, exp: "由於蘇聯與西方國家的意識形態對立，四國佔領區最終演變成東德(共產)與西德(民主)的分裂。", cat: "歐洲戰場" }
+    ];
+
+    let currentQ = 0;
+    let score = 0;
+    let playerName = "";
+    let timeLeft = 20;
+    let timerInterval;
+    let answered = false;
+    
+    // AI 報告統計
+    let stats = {
+        correct: 0, totalTime: 0,
+        categories: { "戰前背景": { t: 0, c: 0 }, "歐洲戰場": { t: 0, c: 0 }, "亞洲戰場及戰後": { t: 0, c: 0 } }
+    };
+    questions.forEach(q => stats.categories[q.cat].t++);
+
+    function startGame() {
+        const input = document.getElementById('player-name').value.trim();
+        playerName = input ? input : "見習指揮官"; 
+        
+        // 嘗試播放音樂
+        const bgm = document.getElementById('bgm');
+        bgm.volume = 0.3;
+        bgm.play().catch(e => console.log("等待互動以播放音樂"));
+
+        document.getElementById('display-name').innerText = playerName;
+        document.getElementById('lobby-screen').classList.add('hidden');
+        document.getElementById('quiz-screen').classList.remove('hidden');
+        loadQuestion();
+    }
+
+    function loadQuestion() {
+        answered = false; timeLeft = 20;
+        document.getElementById('q-counter').innerText = `${currentQ + 1} / 30`;
+        document.getElementById('explanation-box').classList.add('hidden');
+        document.getElementById('options-container').innerHTML = '';
+        
+        const qData = questions[currentQ];
+        document.getElementById('question-text').innerText = qData.q;
+
+        qData.opts.forEach((opt, index) => {
+            const btn = document.createElement('button');
+            btn.className = 'option-btn'; btn.innerText = opt;
+            btn.onclick = () => selectAnswer(index, btn);
+            document.getElementById('options-container').appendChild(btn);
+        });
+        startTimer();
+    }
+
+    function startTimer() {
+        const timerBar = document.getElementById('timer-bar');
+        timerBar.style.width = '100%'; timerBar.style.backgroundColor = 'var(--neon-green)';
+        timerInterval = setInterval(() => {
+            timeLeft -= 0.1;
+            timerBar.style.width = `${(timeLeft / 20) * 100}%`;
+            if (timeLeft <= 5) timerBar.style.backgroundColor = 'var(--danger-red)';
+            else if (timeLeft <= 10) timerBar.style.backgroundColor = 'var(--warning-yellow)';
+            if (timeLeft <= 0) { clearInterval(timerInterval); if(!answered) handleTimeout(); }
+        }, 100);
+    }
+
+    function selectAnswer(selectedIndex, btnElement) {
+        if(answered) return;
+        answered = true; clearInterval(timerInterval);
+        
+        let rt = 20 - timeLeft; stats.totalTime += rt;
+        const buttons = document.querySelectorAll('.option-btn');
+        buttons.forEach(b => b.disabled = true);
+        
+        const qData = questions[currentQ];
+        const expBox = document.getElementById('explanation-box');
+        expBox.className = ''; 
+
+        if (selectedIndex === qData.ans) {
+            btnElement.classList.add('correct');
+            let pts = 1000 + Math.floor((timeLeft / 20) * 500);
+            score += pts; stats.correct++; stats.categories[qData.cat].c++;
+            document.getElementById('exp-title').innerHTML = `✅ 情報正確！ <span style="color:var(--neon-green); float:right;">+${pts} 分</span>`;
+            document.getElementById('exp-title').style.color = "var(--neon-green)";
+            expBox.style.borderLeftColor = "var(--neon-green)";
+        } else {
+            btnElement.classList.add('wrong');
+            buttons[qData.ans].classList.add('correct');
+            document.getElementById('exp-title').innerHTML = `❌ 判斷失誤！ <span style="color:var(--danger-red); float:right;">+0 分</span>`;
+            document.getElementById('exp-title').style.color = "var(--danger-red)";
+            expBox.style.borderLeftColor = "var(--danger-red)";
+        }
+
+        document.getElementById('score').innerText = score;
+        document.getElementById('exp-content').innerText = qData.exp;
+        if(currentQ === questions.length - 1) document.getElementById('next-btn').innerText = "查看終極戰果 ➔";
+    }
+
+    function handleTimeout() {
+        answered = true; stats.totalTime += 20;
+        const buttons = document.querySelectorAll('.option-btn');
+        buttons.forEach(b => b.disabled = true);
+        buttons[questions[currentQ].ans].classList.add('correct');
+        const expBox = document.getElementById('explanation-box');
+        expBox.className = '';
+        document.getElementById('exp-title').innerHTML = `⏰ 決策超時！ <span style="color:var(--warning-yellow); float:right;">+0 分</span>`;
+        document.getElementById('exp-title').style.color = "var(--warning-yellow)";
+        expBox.style.borderLeftColor = "var(--warning-yellow)";
+        document.getElementById('exp-content').innerText = questions[currentQ].exp;
+        if(currentQ === questions.length - 1) document.getElementById('next-btn').innerText = "查看終極戰果 ➔";
+    }
+
+    function nextQuestion() {
+        if (currentQ < questions.length - 1) { currentQ++; loadQuestion(); } 
+        else { showResult(); }
+    }
+
+    function showResult() {
+        document.getElementById('quiz-screen').classList.add('hidden');
+        document.getElementById('result-screen').classList.remove('hidden');
+        document.getElementById('final-score').innerText = score;
+
+        let acc = (stats.correct / 30) * 100;
+        let rankText = acc >= 90 ? "🎖️ 五星盟軍統帥 (S級)" : acc >= 70 ? "⚔️ 戰區精銳將軍 (A級)" : acc >= 50 ? "🔰 前線連長 (B級)" : "📻 迷路補給兵 (C級)";
+        document.getElementById('final-rank-title').innerText = rankText;
+
+        // AI 報告
+        document.getElementById('accuracy-text').innerText = `${stats.correct} / 30 (${Math.round(acc)}%)`;
+        document.getElementById('accuracy-bar').style.width = `${acc}%`;
+        let avgTime = (stats.totalTime / 30).toFixed(1);
+        document.getElementById('speed-text').innerText = `${avgTime} 秒/題`;
+
+        let catHtml = ""; let weakest = { n: "", r: 100 };
+        for (let cat in stats.categories) {
+            let d = stats.categories[cat]; let r = Math.round((d.c / d.t) * 100);
+            if(r < weakest.r) weakest = { n: cat, r: r };
+            catHtml += `
+                <div class="stat-row" style="font-size: 16px; margin: 8px 0;"><span>${cat}:</span> <span>${d.c}/${d.t}</span></div>
+                <div class="progress-bar" style="height: 6px; margin-bottom:15px;"><div class="progress-fill" style="width: ${r}%; background: ${r<60 ? 'var(--danger-red)' : 'var(--neon-green)'}"></div></div>`;
+        }
+        document.getElementById('category-stats').innerHTML = catHtml;
+
+        let fb = acc >= 90 && avgTime < 8 ? "「完美！決策神速且情報100%準確，二戰歷史已盡在您掌握之中！」" : 
+                 acc >= 90 ? "「深思熟慮的戰略家！情報分析精準，無懈可擊。」" : 
+                 weakest.r < 60 ? `「注意！AI偵測到您在『${weakest.n}』的情報掌握度過低（僅 ${weakest.r}%）。建議重溫相關軍事檔案！」` : 
+                 "「中規中矩的表現。各項歷史戰役都有基本概念，繼續努力！」";
+        document.getElementById('ai-feedback').innerText = fb;
+
+        // 排行榜 (混合假玩家與真實成績)
+        let players = [
+            { name: "邱吉爾傳人", score: 41200 }, { name: "歷史小神童", score: 38500 }, 
+            { name: "裝甲師長", score: 29000 }, { name: "路人甲", score: 18000 }, 
+            { name: playerName, score: score }
+        ].sort((a, b) => b.score - a.score);
+
+        let listHtml = "";
+        players.slice(0, 5).forEach((p, i) => {
+            let isMe = p.name === playerName ? "is-me" : "";
+            let icon = i === 0 ? "🥇" : i === 1 ? "🥈" : i === 2 ? "🥉" : `0${i+1}`;
+            listHtml += `<div class="lb-item ${isMe}"><span>${icon} ${p.name}</span><span>${p.score} 分</span></div>`;
+        });
+        document.getElementById('lb-list').innerHTML = listHtml;
+    }
+</script>
+</body>
+</html>
